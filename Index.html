@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Fusionxit</title>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/css/intlTelInput.css">
+    <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/js/intlTelInput.min.js"></script>
+
+    <style>
+        :root { --verde-cookie: #0d6b57; --verde-ok: #16a34a; --bg: #f8f9fa; --rosa: #ff4b71; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); margin: 0; color: #333; }
+        .container { max-width: 450px; margin: auto; background: white; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+
+        .header-produto { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .img-top { width: 75px; height: 75px; border-radius: 12px; object-fit: cover; background: #eee; }
+        .info-top h1 { font-size: 18px; margin: 0; font-weight: 600; }
+        .info-top p { color: var(--verde-ok); margin: 4px 0 0; font-size: 15px; font-weight: 600; }
+
+        .secao-titulo { font-size: 17px; font-weight: 600; margin: 25px 0 15px; }
+        .campo { margin-bottom: 15px; }
+        label { display: block; font-size: 14px; color: #666; margin-bottom: 6px; }
+        input { width: 100%; padding: 13px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; font-size: 16px; outline: none; }
+        
+        .iti { width: 100%; }
+        .pix-box { background: var(--verde-cookie); color: white; padding: 18px; border-radius: 8px; text-align: center; font-weight: bold; margin-bottom: 15px; }
+        
+        .beneficios { border: 1px dashed var(--verde-ok); border-radius: 8px; padding: 15px; margin-bottom: 25px; background: #fff; }
+        .ben-item { display: flex; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 8px; }
+        .check-v { width: 18px; height: 18px; background: var(--verde-ok); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; }
+
+        .resumo-fundo { background: #f1f3f4; border-radius: 12px; padding: 20px; }
+        .resumo-card { background: white; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .resumo-card img { width: 50px; height: 50px; border-radius: 4px; object-fit: cover; }
+        .resumo-total { display: flex; justify-content: space-between; font-size: 19px; font-weight: bold; border-top: 1px solid #ddd; padding-top: 15px; }
+        .serrilhado { height: 10px; width: 100%; background-image: linear-gradient(135deg, #f1f3f4 25%, transparent 25%), linear-gradient(225deg, #f1f3f4 25%, transparent 25%); background-position: left bottom; background-repeat: repeat-x; background-size: 12px 16px; margin-bottom: 30px; }
+
+        .btn-pagar { width: 100%; padding: 18px; background: var(--verde-cookie); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 20px; }
+
+        /* Rodapé igual à foto */
+        .rodape { text-align: center; margin-top: 10px; padding-bottom: 40px; }
+        .logo-flex { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 24px; font-weight: bold; color: var(--verde-cookie); margin-bottom: 15px; }
+        .logo-flex img { width: 28px; height: 28px; }
+        .txt-rodape { font-size: 13px; color: #888; line-height: 1.6; }
+        .txt-rodape u { cursor: pointer; color: #888; }
+
+        /* Modal Pix */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: none; z-index: 1000; padding: 20px; box-sizing: border-box; text-align: center; overflow-y: auto; }
+        .timer-box { background: var(--rosa); color: white; padding: 10px 15px; border-radius: 8px; font-weight: bold; font-size: 22px; display: inline-block; margin: 20px 0; }
+        .instrucoes { text-align: left; background: #fafafa; padding: 20px; border-radius: 12px; margin-top: 25px; border: 1px solid #eee; }
+        .passo { display: flex; gap: 15px; margin-bottom: 15px; }
+        .n-passo { background: #e8f5e9; color: #2e7d32; min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    </style>
+</head>
+<body onload="iniciar()">
+
+<div class="container" id="tela1">
+    <div class="header-produto">
+        <img src="https://i.ibb.co/mF4bYryd/image.jpg" class="img-top">
+        <div class="info-top">
+            <h1>Painel Android Pro 30 dias</h1>
+            <p>R$ 45,00 à vista</p>
+        </div>
+    </div>
+
+    <div class="secao-titulo">👤 Seus dados</div>
+    <div class="campo"><label>Nome completo</label><input type="text" id="nome" placeholder="Preencha seu nome"></div>
+    <div class="campo"><label>Email</label><input type="email" id="email" placeholder="seu@email.com"></div>
+    <div class="campo"><label>Celular</label><input type="tel" id="telefone"></div>
+
+    <div class="secao-titulo">💳 Pagamento</div>
+    <div class="pix-box"> PIX</div>
+    <div class="beneficios">
+        <div class="ben-item"><div class="check-v">✓</div> Liberação imediata</div>
+        <div class="ben-item"><div class="check-v">✓</div> Pagamento seguro via Pix</div>
+    </div>
+
+    <div class="secao-titulo">Resumo do pedido</div>
+    <div class="resumo-fundo">
+        <div class="resumo-card">
+            <img src="https://i.ibb.co/mF4bYryd/image.jpg">
+            <div style="flex:1; font-size:14px; font-weight:500;">Painel Android Pro</div>
+            <div style="font-weight:600; font-size:14px;">R$ 45,00</div>
+        </div>
+        <div class="resumo-total"><span>Total</span><span>R$ 45,00</span></div>
+    </div>
+    <div class="serrilhado"></div>
+
+    <button class="btn-pagar" id="btnGerar" onclick="processar()">Pagar com PIX</button>
+
+    <div class="rodape">
+        <div class="logo-flex">
+            <span>🍪 cookie</span>
+        </div>
+        <div class="txt-rodape">
+            Cookie está processando este pagamento para o vendedor<br>
+            <strong>Suporte fusionxit</strong><br>
+            <span style="color:#16a34a; font-weight:bold;">✔ Compra 100% segura</span><br><br>
+            <u>Política de privacidade</u> e <u>Termos de serviço</u>
+        </div>
+    </div>
+</div>
+
+<div id="tela2" class="modal">
+    <h1 style="font-size:22px;">PIX gerado com sucesso!</h1>
+    <div class="timer-box" id="timer">14:59</div>
+    <div id="qrcode"></div>
+    <p style="color:#16a34a; font-weight:bold; font-size:14px;">🔄 Aguardando pagamento...</p>
+    <button onclick="copiar()" style="width:100%; padding:16px; border:2px solid var(--verde-cookie); color:var(--verde-cookie); background:none; border-radius:8px; font-weight:bold; margin-bottom:10px;">📄 Copiar código Pix</button>
+    <button onclick="location.reload()" class="btn-pagar">Já fiz o pagamento</button>
+
+    <div class="instrucoes">
+        <div class="passo"><div class="n-passo">1</div><p>Abra o app do seu banco e escolha <b>Pix</b></p></div>
+        <div class="passo"><div class="n-passo">2</div><p>Escolha <b>Pagar / Pix copia e cola</b></p></div>
+        <div class="passo"><div class="n-passo">3</div><p>Cole o código ou escaneie o QR Code</p></div>
+        <div class="passo"><div class="n-passo">4</div><p>Confirme o pagamento no banco</p></div>
+    </div>
+</div>
+
+<script>
+    let iti;
+    const CHAVE = "00020126580014BR.GOV.BCB.PIX0136cad137eb-8216-4c8a-8794-b96fdf529b88520400005303986540545.005802BR5925Luis Antonio Farias Carva6009SAO PAULO62140510Y8gRTFAoIJ6304B15B";
+    const WEBHOOK_PLANILHA = "https://script.google.com/macros/s/AKfycbyIGUieCb0nO9PxH2qV41fr1VyU6nqckD1uPF1arSJk44bNQ8xeHWBnIbse0WoUe5io/exec";
+
+    function iniciar() {
+        const input = document.querySelector("#telefone");
+        if(localStorage.getItem('user_nome')) document.getElementById('nome').value = localStorage.getItem('user_nome');
+        if(localStorage.getItem('user_email')) document.getElementById('email').value = localStorage.getItem('user_email');
+        if(localStorage.getItem('user_tel')) input.value = localStorage.getItem('user_tel');
+
+        iti = window.intlTelInput(input, {
+            initialCountry: "br",
+            separateDialCode: true,
+            utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.1.1/build/js/utils.js",
+        });
+        $(input).mask('(00) 00000-0000');
+    }
+
+    function processar() {
+        const n = document.getElementById('nome').value.trim();
+        const e = document.getElementById('email').value.trim();
+        const t = document.getElementById('telefone').value.trim();
+
+        if(n.length < 3 || !e.includes('@') || !iti.isValidNumber()) {
+            alert("⚠️ Dados incompletos ou incorretos.");
+            return;
+        }
+
+        fetch(WEBHOOK_PLANILHA, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nome: n, email: e, telefone: t })
+        });
+
+        document.getElementById('tela1').style.display = 'none';
+        document.getElementById('tela2').style.display = 'block';
+        document.getElementById('qrcode').innerHTML = "";
+        new QRCode(document.getElementById("qrcode"), { text: CHAVE, width: 200, height: 200 });
+
+        let tempo = 15 * 60;
+        setInterval(() => {
+            let m = Math.floor(tempo / 60);
+            let s = tempo % 60;
+            document.getElementById('timer').innerText = (m<10?'0':'')+m + ":" + (s<10?'0':'')+s;
+            if(tempo > 0) tempo--;
+        }, 1000);
+    }
+
+    function copiar() {
+        const temp = document.createElement('textarea');
+        temp.value = CHAVE;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        alert("✅ Pix copiado!");
+    }
+</script>
+</body>
+</html>
